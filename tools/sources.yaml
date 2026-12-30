@@ -1,0 +1,133 @@
+# 底本索引 · 源配置（殆知阁 v20 → SQLite）
+#
+# 用途：把史藏/儒藏全文规范化为「可直接回检」的字面索引，供校史与取文使用。
+# 不是知识库（那是 1_Wiki 本身），不是向量 RAG（概率召回不可作判定依据）。
+#
+# tier 1 校史主干，默认检索
+# tier 2 补细节，默认检索
+# tier 3 不入全文索引（方志 / 与按卷本重复的四库本 / 书目），仅 --full 时按 LIKE 扫
+
+version: 1
+# 路径单独放在同目录的 sources.local.yaml，见 sources.local.example.yaml。
+cang: [史藏, 儒藏]      # 只收这两个藏；佛藏/子藏/集藏等暂不入库
+
+defaults:
+  script: simp
+  tier: 2
+  split: regex
+  edition: 殆知阁 v20 txt 转换（简体，未校）
+
+# 顺序匹配，先命中先用；pattern 匹配「书目路径」前缀，depth 为该前缀的段数
+rules:
+  # ---------- 史藏 · 正史 ----------
+  - pattern: "史藏/正史/*.md"
+    depth: 3
+    split: whole
+    script: trad
+    tier: 3
+    edition: 殆知阁 txt（四库本/注本/辑本，与按卷本重复；新元史除外）
+
+  - pattern: "史藏/正史/*"
+    depth: 3
+    split: file
+    script: trad
+    tier: 1
+    edition: 北京大学二十五史研读系统点校本（繁體，按卷，含校勘记）
+
+  # ---------- 史藏 · 实录（按卷，占别史 98% 篇幅）----------
+  - pattern: "史藏/别史/明实录/*"
+    depth: 4
+    split: file
+    tier: 2
+    edition: 殆知阁 txt 机械按卷拆分，正文未经校改
+  - pattern: "史藏/别史/清实录/*"
+    depth: 4
+    split: file
+    tier: 2
+    edition: 殆知阁 txt 机械按卷拆分，正文未经校改
+
+  # ---------- 史藏 · 校史核心 ----------
+  - pattern: "史藏/编年/*"
+    depth: 3
+    tier: 1
+  - pattern: "史藏/政书/*"
+    depth: 3
+    tier: 1
+  - pattern: "史藏/纪事本末/*"
+    depth: 3
+    tier: 1
+  - pattern: "史藏/载记/*"
+    depth: 3
+    tier: 1
+  - pattern: "史藏/史评/*"
+    depth: 3
+    tier: 1
+  - pattern: "史藏/职官/*"
+    depth: 3
+    tier: 1
+
+  # ---------- 史藏 · 二线 ----------
+  - pattern: "史藏/别史/*"
+    depth: 3
+    tier: 2
+  - pattern: "史藏/志存记录/*"
+    depth: 3
+    tier: 2
+  - pattern: "史藏/传记/*"
+    depth: 3
+    tier: 2
+  - pattern: "史藏/诏令奏议/*"
+    depth: 3
+    tier: 2
+  - pattern: "史藏/经世文编/*"
+    depth: 3
+    tier: 2
+
+  # ---------- 史藏 · 不入索引 ----------
+  - pattern: "史藏/地理/*"
+    depth: 3
+    tier: 3
+    edition: 殆知阁 txt（方志/舆地，通史条目少用）
+  - pattern: "史藏/地理/*/*"
+    depth: 4
+    tier: 3
+    edition: 殆知阁 txt（方志）
+  - pattern: "史藏/目录/*"
+    depth: 3
+    tier: 3
+
+  # ---------- 儒藏 · 经部核心（上古—周唯一底本）----------
+  - pattern: "儒藏/尚书/*"
+    depth: 3
+    tier: 1
+  - pattern: "儒藏/春秋/*"
+    depth: 3
+    tier: 1
+  - pattern: "儒藏/礼经/*"
+    depth: 3
+    tier: 1
+  - pattern: "儒藏/诗经/*"
+    depth: 3
+    tier: 1
+  - pattern: "儒藏/五经总义/*"
+    depth: 3
+    tier: 1
+  - pattern: "儒藏/乐经/*"
+    depth: 3
+    tier: 1
+
+  # ---------- 儒藏 · 其余 ----------
+  - pattern: "儒藏/*/*"
+    depth: 3
+    tier: 2
+  - pattern: "儒藏/*/*/*"
+    depth: 4
+    tier: 2
+
+  # ---------- 兜底 ----------
+  - pattern: "史藏/*/*"
+    depth: 3
+    tier: 3
+  - pattern: "史藏/*/*/*"
+    depth: 4
+    tier: 3

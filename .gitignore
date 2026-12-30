@@ -1,0 +1,13 @@
+.obsidian/
+.trash/
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-*
+*.sqlite*
+sources.local.yaml
+.env
+.env.*
+.DS_Store
+Thumbs.db

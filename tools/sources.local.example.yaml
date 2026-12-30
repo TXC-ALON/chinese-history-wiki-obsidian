@@ -1,0 +1,4 @@
+# 复制为 sources.local.yaml 后修改。相对路径以此文件所在目录为准。
+# root 下应直接包含史藏、儒藏。仅检索已有库时可以省略 root。
+root: ~/history-sources/daizhigev20
+db: ~/history-sources/index/src.db
